@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Nawak POS</title>
+    <style>
+      :root {
+        --coffee: #6f4e37;
+        --dark: #1a1a1b;
+        --success: #27ae60;
+        --danger: #e74c3c;
+        --bg: #f8f9fa;
+        --white: #ffffff;
+        --soft-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      }
+
+      body {
+        font-family: 'Segoe UI', sans-serif;
+        margin: 0;
+        background: var(--bg);
+        color: var(--dark);
+        overflow-x: hidden;
+      }
+
+      /* --- LOGIN PAGE --- */
+      #login-page {
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        background: var(--bg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .login-card {
+        background: var(--white);
+        padding: 40px 24px;
+        border-radius: 30px;
+        width: 100%;
+        max-width: 360px;
+        text-align: center;
+        box-shadow: var(--soft-shadow);
+      }
+      .logo-circle {
+        width: 70px;
+        height: 70px;
+        background: #f3ece7;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        font-size: 30px;
+      }
+      .login-card h2 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 800;
+      }
+      .login-card p {
+        color: #8e8e93;
+        font-size: 14px;
+        margin-top: 8px;
+        margin-bottom: 30px;
+      }
+      .login-card input {
+        width: 100%;
+        padding: 18px;
+        border: 1.5px solid #eee;
+        border-radius: 16px;
+        font-size: 1.2em;
+        text-align: center;
+        letter-spacing: 10px;
+        outline: none;
+        margin-bottom: 20px;
+        box-sizing: border-box;
+      }
+      .btn-login {
+        width: 100%;
+        padding: 16px;
+        background: var(--coffee);
+        color: white;
+        border: none;
+        border-radius: 16px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      /* --- MAIN APP --- */
+      #main-app {
+        display: none;
+        padding-top: 70px;
+        padding-bottom: 110px;
+      }
+      .app-header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        background: var(--white);
+        padding: 10px 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      }
+      .rev-box {
+        text-align: right;
+      }
+      .rev-box small {
+        font-size: 10px;
+        color: #8e8e93;
+        display: block;
+      }
+      .rev-box span {
+        color: var(--success);
+        font-weight: bold;
+        font-size: 14px;
+      }
+
+      .bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        background: var(--white);
+        display: flex;
+        border-top: 1px solid #eee;
+        padding: 12px 0;
+        padding-bottom: calc(12px + env(safe-area-inset-bottom));
+      }
+      .nav-item {
+        flex: 1;
+        text-align: center;
+        color: #b0b0b0;
+        font-size: 11px;
+        cursor: pointer;
+      }
+      .nav-item.active {
+        color: var(--coffee);
+        font-weight: bold;
+      }
+      .nav-item i {
+        display: block;
+        font-size: 20px;
+        margin-bottom: 2px;
+        font-style: normal;
+      }
+
+      .content-section {
+        display: none;
+        padding: 15px;
+        animation: fadeIn 0.3s ease;
+      }
+      .content-section.active {
+        display: block;
+      }
+
+      .menu-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+      .card {
+        background: var(--white);
+        border-radius: 16px;
+        padding: 12px;
+        box-shadow: var(--soft-shadow);
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+      .price {
+        color: var(--coffee);
+        font-weight: bold;
+        font-size: 11px;
+        margin-top: 5px;
+      }
+      .btn-del {
+        position: absolute;
+        top: 2px;
+        right: 5px;
+        color: #ddd;
+        border: none;
+        background: none;
+        font-size: 18px;
+      }
+
+      .report-table-card {
+        background: white;
+        border-radius: 20px;
+        padding: 10px;
+        box-shadow: var(--soft-shadow);
+        overflow: hidden;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      td {
+        padding: 12px 5px;
+        border-top: 1px solid #f8f8f8;
+      }
+
+      /* Modal Keranjang & Pembayaran */
+      .modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 3000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .modal-card {
+        background: white;
+        padding: 20px;
+        border-radius: 25px;
+        width: 100%;
+        max-width: 320px;
+        text-align: center;
+        max-height: 80vh;
+        overflow-y: auto;
+      }
+      .btn-pay-opt {
+        width: 100%;
+        padding: 15px;
+        margin: 8px 0;
+        border: 2px solid #eee;
+        border-radius: 15px;
+        background: white;
+        font-weight: bold;
+        cursor: pointer;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+      }
+      .btn-remove-item {
+        color: var(--danger);
+        border: 1px solid var(--danger);
+        background: none;
+        border-radius: 8px;
+        padding: 2px 8px;
+        font-size: 10px;
+        cursor: pointer;
+      }
+
+      .cart-bar {
+        position: fixed;
+        bottom: 85px;
+        left: 15px;
+        right: 15px;
+        background: var(--coffee);
+        color: white;
+        padding: 15px 20px;
+        border-radius: 18px;
+        display: none;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 10px 20px rgba(111, 78, 55, 0.3);
+        z-index: 950;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(5px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="login-page">
+      <div class="login-card">
+        <div class="logo-circle">☕</div>
+        <h2>Selamat Datang</h2>
+        <p>Masukkan PIN Kasir NAWAK</p>
+        <input
+          type="password"
+          id="pin-input"
+          maxlength="4"
+          inputmode="numeric"
+          placeholder="••••"
+        />
+        <button class="btn-login" onclick="validateLogin()">
+          Masuk Sekarang
+        </button>
+      </div>
+    </div>
+
+    <div id="cart-modal" class="modal">
+      <div class="modal-card">
+        <h3 style="margin-top: 0">Daftar Pesanan</h3>
+        <div
+          id="cart-items-list"
+          style="text-align: left; margin-bottom: 20px"
+        ></div>
+        <hr style="border: 0; border-top: 1px solid #eee" />
+        <button
+          class="btn-pay-opt"
+          style="background: var(--coffee); color: white"
+          onclick="openPaymentModal()"
+        >
+          Lanjut Bayar
+        </button>
+        <button
+          onclick="closeModal('cart-modal')"
+          style="background: none; border: none; color: #999; margin-top: 10px"
+        >
+          Tambah Item Lagi
+        </button>
+      </div>
+    </div>
+
+    <div id="payment-modal" class="modal">
+      <div class="modal-card">
+        <h3 style="margin-top: 0">Metode Bayar</h3>
+        <p
+          id="modal-total-text"
+          style="font-weight: bold; color: var(--coffee)"
+        ></p>
+        <button class="btn-pay-opt" onclick="confirmPayment('Cash')">
+          💵 Cash
+        </button>
+        <button class="btn-pay-opt" onclick="confirmPayment('Transfer')">
+          📱 Transfer
+        </button>
+        <button
+          onclick="closeModal('payment-modal')"
+          style="background: none; border: none; color: #999; margin-top: 10px"
+        >
+          Kembali
+        </button>
+      </div>
+    </div>
+
+    <div id="main-app">
+      <header class="app-header">
+        <div
+          style="
+            font-weight: 900;
+            color: var(--coffee);
+            font-size: 22px;
+            letter-spacing: 1px;
+          "
+        >
+          NAWAK
+        </div>
+        <div class="rev-box">
+          <small>OMSET HARI INI</small>
+          <span id="header-rev">Rp 0</span>
+        </div>
+      </header>
+
+      <div id="sec-pos" class="content-section active">
+        <div class="menu-grid" id="menu-display"></div>
+        <button
+          onclick="addNewMenu()"
+          style="
+            width: 100%;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 15px;
+            border: 2px dashed #ccc;
+            background: none;
+            color: #999;
+            font-weight: bold;
+          "
+        >
+          + Tambah Menu
+        </button>
+      </div>
+
+      <div id="sec-report" class="content-section">
+        <div style="display: flex; gap: 5px; margin-bottom: 15px">
+          <input
+            type="date"
+            id="rep-date"
+            onchange="renderReport()"
+            style="
+              flex: 2;
+              padding: 10px;
+              border-radius: 10px;
+              border: 1px solid #eee;
+            "
+          />
+          <input
+            type="month"
+            id="rep-month"
+            style="
+              display: none;
+              flex: 2;
+              padding: 10px;
+              border-radius: 10px;
+              border: 1px solid #eee;
+            "
+            onchange="renderReport()"
+          />
+          <button
+            onclick="toggleView()"
+            id="btn-toggle-view"
+            style="
+              flex: 1;
+              border-radius: 10px;
+              border: 1px solid #eee;
+              background: white;
+              font-size: 10px;
+            "
+          >
+            Mode Bulan
+          </button>
+        </div>
+        <div class="report-table-card">
+          <table id="report-table">
+            <thead>
+              <tr style="font-size: 10px; color: #999">
+                <th align="left">ITEM</th>
+                <th>QTY</th>
+                <th align="right">AKSI</th>
+              </tr>
+            </thead>
+            <tbody id="report-body"></tbody>
+          </table>
+          <div
+            style="
+              background: #fdfdfd;
+              padding: 15px;
+              border-top: 2px dashed #eee;
+              font-size: 13px;
+            "
+          >
+            <div style="display: flex; justify-content: space-between">
+              <span>Total Cash:</span> <span id="total-cash">Rp 0</span>
+            </div>
+            <div style="display: flex; justify-content: space-between">
+              <span>Total Transfer:</span> <span id="total-transfer">Rp 0</span>
+            </div>
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                color: var(--coffee);
+                font-weight: 800;
+                font-size: 16px;
+                margin-top: 5px;
+                border-top: 1px solid #eee;
+                padding-top: 5px;
+              "
+            >
+              <span>TOTAL:</span> <span id="report-total-val">Rp 0</span>
+            </div>
+          </div>
+        </div>
+        <button
+          onclick="logout()"
+          style="
+            width: 100%;
+            margin-top: 20px;
+            color: var(--danger);
+            background: none;
+            border: none;
+            font-size: 12px;
+          "
+        >
+          Keluar
+        </button>
+      </div>
+
+      <div class="cart-bar" id="cart-float" onclick="openCartModal()">
+        <div>
+          <span id="cart-count">0</span> Item |
+          <strong id="cart-total">Rp 0</strong>
+        </div>
+        <div style="font-weight: bold">LIHAT &rsaquo;</div>
+      </div>
+
+      <nav class="bottom-nav">
+        <div class="nav-item active" id="nav-pos" onclick="switchTab('pos')">
+          <i>☕</i>Jualan
+        </div>
+        <div class="nav-item" id="nav-report" onclick="switchTab('report')">
+          <i>📊</i>Laporan
+        </div>
+      </nav>
+    </div>
+
+    <script>
+      const PIN_KASIR = '0312';
+      let menus = JSON.parse(localStorage.getItem('nawak_menus')) || [
+        { name: 'Kopi Hitam', price: 10000 },
+        { name: 'Latte', price: 18000 },
+      ];
+      let sales = JSON.parse(localStorage.getItem('nawak_sales')) || [];
+      let cart = [];
+      let isMonthMode = false;
+
+      function getTodayDate() {
+        const d = new Date();
+        return (
+          d.getFullYear() +
+          '-' +
+          String(d.getMonth() + 1).padStart(2, '0') +
+          '-' +
+          String(d.getDate()).padStart(2, '0')
+        );
+      }
+
+      function validateLogin() {
+        if (document.getElementById('pin-input').value === PIN_KASIR) {
+          sessionStorage.setItem('nawak_auth', 'true');
+          startApp();
+        } else {
+          alert('PIN SALAH!');
+          document.getElementById('pin-input').value = '';
+        }
+      }
+      function startApp() {
+        document.getElementById('login-page').style.display = 'none';
+        document.getElementById('main-app').style.display = 'block';
+        document.getElementById('rep-date').value = getTodayDate();
+        document.getElementById('rep-month').value = getTodayDate().substring(
+          0,
+          7
+        );
+        renderMenu();
+        renderReport();
+      }
+      function logout() {
+        sessionStorage.clear();
+        location.reload();
+      }
+      window.onload = () => {
+        if (sessionStorage.getItem('nawak_auth')) startApp();
+      };
+
+      function renderMenu() {
+        const grid = document.getElementById('menu-display');
+        grid.innerHTML = menus
+          .map(
+            (m, i) => `
+            <div class="card" onclick="addToCart(${i})">
+                <button class="btn-del" onclick="deleteMenu(event, ${i})">&times;</button>
+                <span style="font-weight:bold; font-size:13px;">${m.name}</span>
+                <span class="price">Rp ${m.price.toLocaleString()}</span>
+            </div>
+        `
+          )
+          .join('');
+      }
+
+      function addToCart(index) {
+        cart.push({ ...menus[index], cartId: Date.now() + Math.random() });
+        updateCart();
+      }
+
+      function updateCart() {
+        const float = document.getElementById('cart-float');
+        if (cart.length > 0) {
+          float.style.display = 'flex';
+          const total = cart.reduce((a, b) => a + b.price, 0);
+          document.getElementById('cart-count').innerText = cart.length;
+          document.getElementById(
+            'cart-total'
+          ).innerText = `Rp ${total.toLocaleString()}`;
+        } else {
+          float.style.display = 'none';
+        }
+      }
+
+      // MODAL KERANJANG UNTUK CANCEL ITEM SATUAN
+      function openCartModal() {
+        const list = document.getElementById('cart-items-list');
+        list.innerHTML = cart
+          .map(
+            (item, index) => `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <div><strong>${
+                  item.name
+                }</strong><br><small>Rp ${item.price.toLocaleString()}</small></div>
+                <button class="btn-remove-item" onclick="removeFromCart(${index})">Hapus</button>
+            </div>
+        `
+          )
+          .join('');
+        document.getElementById('cart-modal').style.display = 'flex';
+      }
+
+      function removeFromCart(index) {
+        cart.splice(index, 1);
+        updateCart();
+        if (cart.length === 0) closeModal('cart-modal');
+        else openCartModal();
+      }
+
+      function openPaymentModal() {
+        closeModal('cart-modal');
+        const total = cart.reduce((a, b) => a + b.price, 0);
+        document.getElementById('modal-total-text').innerText =
+          'Total: Rp ' + total.toLocaleString();
+        document.getElementById('payment-modal').style.display = 'flex';
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).style.display = 'none';
+      }
+
+      function confirmPayment(method) {
+        const dKey = getTodayDate();
+        const mKey = dKey.substring(0, 7);
+        cart.forEach((item) =>
+          sales.push({
+            date: dKey,
+            month: mKey,
+            name: item.name,
+            price: item.price,
+            method: method,
+          })
+        );
+        localStorage.setItem('nawak_sales', JSON.stringify(sales));
+        cart = [];
+        updateCart();
+        closeModal('payment-modal');
+        renderReport();
+        alert('Terbayar!');
+      }
+
+      function renderReport() {
+        const dVal = document.getElementById('rep-date').value;
+        const mVal = document.getElementById('rep-month').value;
+        const filtered = sales.filter((s) =>
+          isMonthMode ? s.month === mVal : s.date === dVal
+        );
+        const summary = {};
+        let cash = 0,
+          transfer = 0;
+        filtered.forEach((s) => {
+          summary[s.name] = (summary[s.name] || 0) + 1;
+          if (s.method === 'Cash') cash += s.price;
+          else transfer += s.price;
+        });
+        document.getElementById(
+          'total-cash'
+        ).innerText = `Rp ${cash.toLocaleString()}`;
+        document.getElementById(
+          'total-transfer'
+        ).innerText = `Rp ${transfer.toLocaleString()}`;
+        document.getElementById('report-total-val').innerText = `Rp ${(
+          cash + transfer
+        ).toLocaleString()}`;
+        const dailyTotal = sales
+          .filter((s) => s.date === getTodayDate())
+          .reduce((a, b) => a + b.price, 0);
+        document.getElementById(
+          'header-rev'
+        ).innerText = `Rp ${dailyTotal.toLocaleString()}`;
+        document.getElementById('report-body').innerHTML =
+          Object.keys(summary)
+            .map(
+              (name) => `
+            <tr><td><strong>${name}</strong></td><td align="center">${
+                summary[name]
+              }x</td><td align="right"><button onclick="deleteSales('${name}', '${
+                isMonthMode ? mVal : dVal
+              }')" style="color:red; border:none; background:none;">×</button></td></tr>
+        `
+            )
+            .join('') ||
+          '<tr><td colspan="3" align="center" style="padding:20px; color:#ccc;">Kosong</td></tr>';
+      }
+
+      function switchTab(tab) {
+        document
+          .querySelectorAll('.content-section, .nav-item')
+          .forEach((el) => el.classList.remove('active'));
+        document.getElementById('sec-' + tab).classList.add('active');
+        document.getElementById('nav-' + tab).classList.add('active');
+        renderReport();
+      }
+      function toggleView() {
+        isMonthMode = !isMonthMode;
+        document.getElementById('rep-date').style.display = isMonthMode
+          ? 'none'
+          : 'block';
+        document.getElementById('rep-month').style.display = isMonthMode
+          ? 'block'
+          : 'none';
+        document.getElementById('btn-toggle-view').innerText = isMonthMode
+          ? 'Mode Hari'
+          : 'Mode Bulan';
+        renderReport();
+      }
+      function addNewMenu() {
+        const n = prompt('Nama:');
+        const p = parseInt(prompt('Harga:'));
+        if (n && p) {
+          menus.push({ name: n, price: p });
+          localStorage.setItem('nawak_menus', JSON.stringify(menus));
+          renderMenu();
+        }
+      }
+      function deleteMenu(e, i) {
+        e.stopPropagation();
+        if (confirm('Hapus menu?')) {
+          menus.splice(i, 1);
+          localStorage.setItem('nawak_menus', JSON.stringify(menus));
+          renderMenu();
+        }
+      }
+      function deleteSales(name, time) {
+        if (confirm(`Hapus transaksi ${name}?`)) {
+          sales = sales.filter(
+            (s) =>
+              !(
+                s.name === name &&
+                (isMonthMode ? s.month === time : s.date === time)
+              )
+          );
+          localStorage.setItem('nawak_sales', JSON.stringify(sales));
+          renderReport();
+        }
+      }
+    </script>
+  </body>
+</html>
